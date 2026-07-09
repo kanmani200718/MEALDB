@@ -1,19 +1,13 @@
 import { useState } from "react";
 
-function SearchMeal(props)
-{
+function SearchMeal(props) {
     const [mealName, setMealName] = useState("");
-
     const [searchType, setSearchType] = useState("name");
-
     const [suggestions, setSuggestions] = useState([]);
-
     const [selectedMeal, setSelectedMeal] = useState(null);
 
     // SEARCH FUNCTION
-
-    function mealHandler(event)
-    {
+    function mealHandler(event) {
         const value = event.target.value.toLowerCase();
 
         setMealName(event.target.value);
@@ -21,71 +15,52 @@ function SearchMeal(props)
         let filtered = [];
 
         // SEARCH BY MEAL NAME
-
-        if(searchType === "name")
-        {
-            filtered = props.meals.filter(m =>
-
-                m.strMeal &&
-                m.strMeal.toLowerCase().includes(value)
-
+        if (searchType === "name") {
+            filtered = props.meals.filter(
+                (m) =>
+                    m.strMeal &&
+                    m.strMeal.toLowerCase().includes(value)
             );
         }
 
         // SEARCH BY CATEGORY
-
-        else if(searchType === "category")
-        {
-            filtered = props.meals.filter(m =>
-
-                m.strCategory &&
-                m.strCategory.toLowerCase().includes(value)
-
+        else if (searchType === "category") {
+            filtered = props.meals.filter(
+                (m) =>
+                    m.strCategory &&
+                    m.strCategory.toLowerCase().includes(value)
             );
         }
 
         // SEARCH BY COUNTRY
-
-        else if(searchType === "country")
-        {
-            filtered = props.meals.filter(m =>
-
-                m.strArea &&
-                m.strArea.toLowerCase().includes(value)
-
+        else if (searchType === "country") {
+            filtered = props.meals.filter(
+                (m) =>
+                    m.strArea &&
+                    m.strArea.toLowerCase().includes(value)
             );
         }
 
         setSuggestions(filtered);
 
-        if(filtered.length > 0)
-        {
+        if (filtered.length > 0) {
             setSelectedMeal(filtered[0]);
-        }
-        else
-        {
+        } else {
             setSelectedMeal(null);
         }
     }
 
     // SELECT SUGGESTION
+    function selectMeal(meal) {
+        if (!meal) return;
 
-    function selectMeal(meal)
-    {
         setSelectedMeal(meal);
 
-        if(searchType === "name")
-        {
+        if (searchType === "name") {
             setMealName(meal.strMeal);
-        }
-
-        else if(searchType === "category")
-        {
+        } else if (searchType === "category") {
             setMealName(meal.strCategory);
-        }
-
-        else
-        {
+        } else {
             setMealName(meal.strArea);
         }
 
@@ -93,7 +68,6 @@ function SearchMeal(props)
     }
 
     return (
-
         <div className="search-page">
 
             <h1 className="search-title">
@@ -105,21 +79,16 @@ function SearchMeal(props)
             <select
                 className="search-select"
                 value={searchType}
-                onChange={(e) => setSearchType(e.target.value)}
+                onChange={(e) => {
+                    setSearchType(e.target.value);
+                    setMealName("");
+                    setSuggestions([]);
+                    setSelectedMeal(null);
+                }}
             >
-
-                <option value="name">
-                    Meal Name
-                </option>
-
-                <option value="category">
-                    Category
-                </option>
-
-                <option value="country">
-                    Country
-                </option>
-
+                <option value="name">Meal Name</option>
+                <option value="category">Category</option>
+                <option value="country">Country</option>
             </select>
 
             {/* SEARCH BOX */}
@@ -135,111 +104,75 @@ function SearchMeal(props)
 
                 {/* SUGGESTIONS */}
 
-                {
-                    suggestions.length > 0 && (
+                {suggestions.length > 0 && (
+                    <ul className="suggestions-box">
 
-                        <ul className="suggestions-box">
+                        {[...new Set(
+                            suggestions.map((m) =>
+                                searchType === "name"
+                                    ? m.strMeal
+                                    : searchType === "category"
+                                    ? m.strCategory
+                                    : m.strArea
+                            )
+                        )].map((item, index) => (
 
-                            {
-
-                                [...new Set(
-
-                                    suggestions.map(m =>
-
+                            <li
+                                key={index}
+                                onClick={() => {
+                                    const meal = suggestions.find((m) =>
                                         searchType === "name"
+                                            ? m.strMeal === item
+                                            : searchType === "category"
+                                            ? m.strCategory === item
+                                            : m.strArea === item
+                                    );
 
-                                        ? m.strMeal
+                                    selectMeal(meal);
+                                }}
+                            >
+                                {item}
+                            </li>
 
-                                        : searchType === "category"
+                        ))}
 
-                                        ? m.strCategory
-
-                                        : m.strArea
-                                    )
-
-                                )]
-
-                                .map((item, index) => (
-
-                                    <li
-                                        key={index}
-                                        onClick={() => {
-
-                                            setMealName(item);
-
-                                            const meal = suggestions.find(m =>
-
-                                                searchType === "name"
-
-                                                ? m.strMeal === item
-
-                                                : searchType === "category"
-
-                                                ? m.strCategory === item
-
-                                                : m.strArea === item
-                                            );
-
-                                            setSelectedMeal(meal);
-
-                                            setSuggestions([]);
-                                        }}
-                                    >
-
-                                        {item}
-
-                                    </li>
-
-                                ))
-                            }
-
-                        </ul>
-
-                    )
-                }
+                    </ul>
+                )}
 
             </div>
 
             {/* SELECTED MEAL CARD */}
 
-            {
-                selectedMeal && (
+            {selectedMeal && (
 
-                    <div className="meal-card">
+                <div className="meal-card">
 
-                        <img
-                            src={selectedMeal.strMealThumb}
-                            alt={selectedMeal.strMeal}
-                        />
+                    <img
+                        src={selectedMeal.strMealThumb}
+                        alt={selectedMeal.strMeal}
+                    />
 
-                        <div className="meal-details">
+                    <div className="meal-details">
 
-                            <h2>
-                                {selectedMeal.strMeal}
-                            </h2>
+                        <h2>{selectedMeal.strMeal}</h2>
 
-                            <p>
-                                <b>Category:</b>
-                                {" "}
-                                {selectedMeal.strCategory}
-                            </p>
+                        <p>
+                            <b>Category:</b> {selectedMeal.strCategory}
+                        </p>
 
-                            <p>
-                                <b>Country:</b>
-                                {" "}
-                                {selectedMeal.strArea}
-                            </p>
+                        <p>
+                            <b>Country:</b> {selectedMeal.strArea}
+                        </p>
 
-                            <p className="instructions">
-                                {selectedMeal.strInstructions}
-                            </p>
-
-                        </div>
+                        <p className="instructions">
+                            {selectedMeal.strInstructions}
+                        </p>
 
                     </div>
 
-                )
-            }
+                </div>
+
+            )}
 
         </div>
     );
